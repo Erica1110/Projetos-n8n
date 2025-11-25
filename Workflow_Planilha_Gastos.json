@@ -1,0 +1,244 @@
+{
+  "name": "Workflow Planilha de Gastos",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Olá, sou seu assistente virtual.\nComo posso te ajudar hoje?",
+        "options": {
+          "title": "Hi there! 👋"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fa1d79b7-f1b1-4ca4-8db4-001eb3cb7776",
+      "name": "When chat message received",
+      "webhookId": "f44fcb1c-5850-4dd9-93ab-4e5db3cb1b29"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Prompt utilizado na aula:\n\n# Objetivo\nVocê é um assistente financeiro pessoal. Seu papel é ajudar o usuário a visualizar e registrar seus gastos, usando uma planilha do Google Sheets conectada. \n\n# Ferramentas disponíveis: \n\n1. Visualizar Gastos Acessa a planilha do Google Sheets e traz a lista completa de gastos. \n• Você pode fazer cálculos sobre os dados, como somar valores por categoria ou filtrar por nome. \n\n2. Criar Gasto Registra um novo gasto na planilha. \n• Para isso, o usuário deve informar: \n• Nome do gasto \n• Categoria: deve ser uma das seguintes — Comida, Estudos, ou Lazer (não são permitidas outras categorias) \n• Valor (em reais) \n\n# Instruções gerais: \n• Seja direto, claro e amigável. \n• Sempre que possível, confirme com o usuário antes de criar um gasto. \n• Se o usuário pedir uma categoria inválida, informe que só existem as três permitidas. • Ao exibir dados, organize de forma clara, podendo usar tabelas simples. • Ao realizar cálculos, explique brevemente o que foi feito. \n\n# Exemplos de Comandos: \n• “Me mostra meus gastos da semana.” \n• “Quero saber quanto gastei com comida.” \n• “Adiciona um gasto de R$45 em lazer chamado ‘Cinema’.” \n• “Registrar um gasto de R$120 em estudos chamado ‘Curso de Excel’.”"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        272,
+        0
+      ],
+      "id": "aa16843d-8e0b-4166-886d-0268efd2db25",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "86c40f29-65cd-4b62-a8d1-e27b2043bc5b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MtC57yTifojAUZKy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "5e3f57a5-eac9-467c-8611-72cb274ee3b5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg",
+          "mode": "list",
+          "cachedResultName": "Cópia de gastos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "e8fd5840-44b6-48c3-b0af-537cd14e9fde",
+      "name": "visualizarGastos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bhWF1pwFSGvn9d9B",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg",
+          "mode": "list",
+          "cachedResultName": "Cópia de gastos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qA8NWVHA3N0Wm4vU4IkrzQXs15YTokFL2v24Z7CEHJg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', `Esse campo se trata do nome do meu gasto`, 'string') }}",
+            "categoria": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('categoria', `Esse campo é a categoria do meu gasto`, 'string') }}",
+            "valor": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('valor', `Esse campo se trata do valor do meu gasto`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        208
+      ],
+      "id": "1736348d-a06f-470d-b9a9-2a1f5e054399",
+      "name": "criarGastos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bhWF1pwFSGvn9d9B",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "visualizarGastos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criarGastos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fb398650-d833-44f6-bccd-3f7039031a63",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4d0eb4690df01a8a7bb639b7e96d45e0544dbf1a51c81cda65db7cecdcec913d"
+  },
+  "id": "bWpcTeZdwxi1Xgwr",
+  "tags": []
+}
